@@ -1,0 +1,12 @@
+---
+import Redirect from '../../components/Redirect.astro';
+import { ring, neighbours } from '../../ring';
+
+export function getStaticPaths() {
+	return ring.map((m) => ({ params: { id: m.id } }));
+}
+
+const target = neighbours(Astro.params.id).prev;
+---
+
+<Redirect to={target.url} label={target.name} />

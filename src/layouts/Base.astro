@@ -1,0 +1,227 @@
+---
+import '@fontsource-variable/inter/opsz.css';
+import '@fontsource/instrument-serif/latin-400-italic.css';
+
+interface Props {
+	title?: string;
+}
+const { title = 'yale webring' } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="description" content="a webring for yale computing majors' personal websites" />
+		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+		<link rel="preload" href="/campus.webp" as="image" />
+		<title>{title}</title>
+	</head>
+	<body>
+		<div class="backdrop" aria-hidden="true"></div>
+		<div class="sheet">
+			<main>
+				<slot />
+			</main>
+			<footer>
+				<a href="/">home</a>
+				<a href="/random">random</a>
+				<a href="/join">join</a>
+				<a href="https://github.com/MandyyChen/yalewebring">github</a>
+			</footer>
+		</div>
+	</body>
+</html>
+
+<style is:global>
+	:root {
+		--yale: #00356b;
+		--yale-bright: #286dc0;
+		--ink: #171717;
+		--muted: #737373;
+		--faint: #a3a3a3;
+		--line: #ececec;
+		--white: #ffffff;
+		--radius: 16px;
+		color-scheme: light;
+	}
+	* {
+		box-sizing: border-box;
+	}
+	html {
+		-webkit-font-smoothing: antialiased;
+		-moz-osx-font-smoothing: grayscale;
+	}
+	body {
+		margin: 0;
+		min-height: 100vh;
+		padding: clamp(1rem, 6vh, 4.5rem) 1rem;
+		background: #b9c9d6;
+		color: var(--muted);
+		font-family: 'Inter Variable', Inter, system-ui, sans-serif;
+		/* single-storey a and rounder alternates read softer */
+		font-feature-settings: 'cv11', 'ss01', 'ss03';
+		font-size: 15.5px;
+		line-height: 1.7;
+		letter-spacing: -0.006em;
+	}
+
+	/* the campus, softened so the sheet stays the focus */
+	.backdrop {
+		position: fixed;
+		inset: -40px;
+		z-index: -1;
+		background: url('/campus.webp') center 35% / cover no-repeat;
+		filter: blur(7px) saturate(1.05);
+	}
+	.backdrop::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background: rgba(255, 255, 255, 0.12);
+	}
+
+	/* the big white widget everything lives in */
+	.sheet {
+		max-width: 44rem;
+		margin: 0 auto;
+		padding: clamp(1.75rem, 5vw, 3.5rem);
+		background: var(--white);
+		border-radius: 28px;
+		box-shadow:
+			0 30px 80px -20px rgba(10, 30, 60, 0.35),
+			0 2px 6px rgba(10, 30, 60, 0.08);
+	}
+
+	a {
+		color: var(--ink);
+		text-decoration: underline;
+		text-decoration-color: #d4d4d4;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 4px;
+		transition: text-decoration-color 0.15s ease;
+	}
+	a:hover {
+		text-decoration-color: var(--ink);
+	}
+	h1,
+	h2,
+	strong {
+		color: var(--ink);
+		font-weight: 500;
+	}
+	h1 {
+		font-size: 2.6rem;
+		line-height: 1.08;
+		letter-spacing: -0.035em;
+		margin: 0 0 1.25rem;
+	}
+	h2 {
+		font-size: 1rem;
+		letter-spacing: -0.01em;
+		margin: 4rem 0 1.1rem;
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+	}
+	p {
+		margin: 0 0 1rem;
+	}
+	em.serif {
+		font-family: 'Instrument Serif', Georgia, serif;
+		font-size: 1.15em;
+		letter-spacing: 0;
+		color: var(--ink);
+	}
+
+	.card {
+		background: var(--white);
+		border: 1px solid var(--line);
+		border-radius: var(--radius);
+	}
+	.badge {
+		display: inline-flex;
+		align-items: center;
+		padding: 0 0.6rem;
+		border: 1px solid var(--line);
+		border-radius: 999px;
+		font-size: 0.76rem;
+		font-weight: 450;
+		line-height: 1.6;
+		color: var(--muted);
+		background: var(--white);
+	}
+	.pill {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		padding: 0.5rem 1rem;
+		border: 1px solid var(--line);
+		border-radius: 999px;
+		background: var(--white);
+		color: var(--ink);
+		font: inherit;
+		font-size: 0.88rem;
+		font-weight: 450;
+		line-height: 1.4;
+		text-decoration: none;
+		cursor: pointer;
+		transition: border-color 0.15s ease;
+	}
+	.pill:hover {
+		border-color: #cfcfcf;
+	}
+	.pill.primary {
+		background: var(--yale);
+		border-color: var(--yale);
+		color: #fff;
+	}
+	.pill.primary:hover {
+		background: var(--yale-bright);
+		border-color: var(--yale-bright);
+	}
+	code,
+	pre {
+		font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+		font-size: 0.8rem;
+	}
+	code {
+		color: var(--ink);
+		border: 1px solid var(--line);
+		padding: 0.05rem 0.35rem;
+		border-radius: 6px;
+	}
+	pre {
+		margin: 0 0 1rem;
+		padding: 1rem 1.15rem;
+		overflow-x: auto;
+		white-space: pre;
+		color: var(--ink);
+		line-height: 1.6;
+	}
+
+	footer {
+		display: flex;
+		gap: 1.25rem;
+		margin-top: 4.5rem;
+		padding-top: 1.25rem;
+		border-top: 1px solid var(--line);
+		font-size: 0.85rem;
+	}
+	footer a {
+		color: var(--muted);
+		text-decoration: none;
+	}
+	footer a:hover {
+		color: var(--ink);
+	}
+	@media (max-width: 560px) {
+		h1 {
+			font-size: 2rem;
+		}
+		.sheet {
+			border-radius: 22px;
+		}
+	}
+</style>

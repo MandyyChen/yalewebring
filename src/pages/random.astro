@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import { ring } from '../ring';
+const sites = ring.map(({ id, url }) => ({ id, url }));
+---
+
+<Base title="yale webring → random">
+	<p>picking a random site… <noscript>(needs javascript, <a href="/">pick one yourself</a>)</noscript></p>
+	<script is:inline define:vars={{ sites }}>
+		// skip the site you came from (?from=<id>, or the referrer)
+		const from = new URLSearchParams(location.search).get('from');
+		let ref = '';
+		try {
+			ref = document.referrer ? new URL(document.referrer).host : '';
+		} catch {}
+		const pool = sites.filter((s) => s.id !== from && new URL(s.url).host !== ref);
+		const pick = (pool.length ? pool : sites)[Math.floor(Math.random() * (pool.length || sites.length))];
+		if (pick) location.replace(pick.url);
+	</script>
+</Base>

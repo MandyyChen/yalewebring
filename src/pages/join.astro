@@ -1,0 +1,301 @@
+---
+import Base from '../layouts/Base.astro';
+import { ring } from '../ring';
+
+const REPO = 'MandyyChen/yalewebring';
+const editUrl = `https://github.com/${REPO}/edit/main/members.json`;
+const base = (Astro.site?.href ?? Astro.url.origin).replace(/\/$/, '');
+const taken = ring.map((m) => m.id);
+---
+
+<Base title="yale webring → join">
+	<span class="badge">join</span>
+	<h1>add your site<br />to the ring</h1>
+	<p>
+		joining takes one pull request. fill this in, copy your entry, and add it to the end of
+		<code>members.json</code> on GitHub. once it's merged you're in. the full walkthrough is in the
+		<a href={`https://github.com/${REPO}#joining`}>readme</a>.
+	</p>
+
+	<h2><span class="step">01</span> about you</h2>
+	<form id="join" class="card fields" data-base={base} data-taken={JSON.stringify(taken)} onsubmit="return false">
+		<label>name <input name="name" required placeholder="Handsome Dan" /></label>
+		<label>site <input name="url" type="url" required placeholder="https://example.com" /></label>
+		<label>id <input name="id" required pattern="[a-z0-9-]+" placeholder="handsome-dan" /></label>
+		<label><span>year <span class="opt">optional</span></span><input name="year" inputmode="numeric" placeholder="2028" /></label>
+		<label class="wide"><span>major <span class="opt">optional</span></span><input name="major" placeholder="Computer Science" /></label>
+		<p class="hint" id="id-hint"></p>
+	</form>
+
+	<h2><span class="step">02</span> your entry</h2>
+	<div class="card code">
+		<pre id="entry"></pre>
+		<div class="actions">
+			<button type="button" class="pill" data-copy="entry">copy entry</button>
+			<a class="pill primary" href={editUrl} target="_blank" rel="noopener">open members.json</a>
+		</div>
+	</div>
+	<p class="note">
+		paste it as the last item in the list (mind the comma after the previous entry), then choose
+		<strong>commit changes</strong> → <strong>propose changes</strong> and open the pull request. GitHub forks
+		the repo for you if you need one.
+	</p>
+
+	<h2><span class="step">03</span> your widget</h2>
+	<p>put this anywhere on your site, usually the footer. pick a look to start from:</p>
+	<form id="widget" class="options">
+		<div class="segmented" role="radiogroup" aria-label="widget style">
+			<label><input type="radio" name="style" value="text" checked /><span>text</span></label>
+			<label><input type="radio" name="style" value="pill" /><span>pill</span></label>
+			<label><input type="radio" name="style" value="mini" /><span>mini</span></label>
+		</div>
+		<label class="swatch"><input type="color" name="color" value="#00356b" /> colour</label>
+		<label class="check"><input type="checkbox" name="inherit" /> match my site's link colour</label>
+	</form>
+	<div class="card code">
+		<div class="preview" id="preview"></div>
+		<pre id="snippet"></pre>
+		<div class="actions">
+			<button type="button" class="pill" data-copy="snippet">copy widget</button>
+		</div>
+	</div>
+	<p class="note">
+		it's plain html, so restyle it however you like. the only rule: your links to
+		<code>/&lt;your id&gt;/prev</code> and <code>/&lt;your id&gt;/next</code> have to stay.
+	</p>
+</Base>
+
+<script>
+	import { widgetHtml, type WidgetStyle } from '../widget';
+
+	const form = document.getElementById('join') as HTMLFormElement;
+	const widget = document.getElementById('widget') as HTMLFormElement;
+	const base = form.dataset.base!;
+	const taken: string[] = JSON.parse(form.dataset.taken!);
+	const $ = (id: string) => document.getElementById(id)!;
+	const field = (n: string) => form.elements.namedItem(n) as HTMLInputElement;
+
+	let idTouched = false;
+	field('id').addEventListener('input', () => (idTouched = true));
+
+	const slug = (s: string) =>
+		s
+			.toLowerCase()
+			.normalize('NFKD')
+			.replace(/[^\w\s-]/g, '')
+			.trim()
+			.replace(/[\s_]+/g, '-')
+			.replace(/-+/g, '-');
+
+	function render() {
+		if (!idTouched) field('id').value = slug(field('name').value);
+		const id = field('id').value || 'your-id';
+
+		const entry: Record<string, string | number> = {
+			id,
+			name: field('name').value || 'Your Name',
+			url: field('url').value || 'https://example.com',
+		};
+		const year = parseInt(field('year').value, 10);
+		if (year) entry.year = year;
+		if (field('major').value.trim()) entry.major = field('major').value.trim();
+		$('entry').textContent = JSON.stringify(entry, null, 2).replace(/^/gm, '  ') + ',';
+
+		const hint = $('id-hint');
+		hint.classList.toggle('bad', taken.includes(id));
+		hint.textContent = taken.includes(id)
+			? `“${id}” is taken, pick another id.`
+			: 'your id goes in your ring links: lowercase letters, numbers and dashes.';
+
+		const w = new FormData(widget);
+		const html = widgetHtml({
+			id,
+			base,
+			style: (w.get('style') as WidgetStyle) ?? 'text',
+			color: w.get('inherit') ? 'inherit' : String(w.get('color')),
+		});
+		$('snippet').textContent = html;
+		$('preview').innerHTML = html;
+	}
+
+	document.addEventListener('input', render);
+	document.addEventListener('change', render);
+	render();
+
+	document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((btn) => {
+		btn.addEventListener('click', async () => {
+			await navigator.clipboard.writeText($(btn.dataset.copy!).textContent!.trim());
+			const label = btn.textContent;
+			btn.textContent = 'copied';
+			setTimeout(() => (btn.textContent = label), 1200);
+		});
+	});
+</script>
+
+<style>
+	h1 {
+		margin-top: 1rem;
+	}
+	h2 {
+		margin-top: 3.5rem;
+	}
+	.step {
+		color: var(--faint);
+		font-size: 0.8rem;
+		font-weight: 400;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.fields {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 1rem 1.1rem;
+		padding: 1.3rem;
+	}
+	.fields label {
+		display: flex;
+		flex-direction: column;
+		gap: 0.35rem;
+		font-size: 0.85rem;
+		color: var(--ink);
+		font-weight: 450;
+	}
+	.fields .wide,
+	.hint {
+		grid-column: 1 / -1;
+	}
+	.opt {
+		margin-left: 0.3rem;
+		color: var(--faint);
+		font-weight: 400;
+	}
+	.fields input {
+		font: inherit;
+		font-size: 0.95rem;
+		font-weight: 400;
+		color: var(--ink);
+		padding: 0.6rem 0.8rem;
+		border: 1px solid var(--line);
+		border-radius: 12px;
+		background: var(--white);
+		outline: none;
+		transition:
+			border-color 0.15s ease,
+			box-shadow 0.15s ease,
+			background 0.15s ease;
+	}
+	.fields input::placeholder {
+		color: #c4c4c4;
+	}
+	.fields input:focus {
+		border-color: #b9cde6;
+		box-shadow: 0 0 0 4px rgba(40, 109, 192, 0.12);
+	}
+	.hint {
+		margin: 0;
+		font-size: 0.82rem;
+		color: var(--faint);
+	}
+	.hint.bad {
+		color: #c0392b;
+	}
+
+	.code {
+		padding: 0.4rem;
+	}
+	.code pre {
+		margin: 0;
+	}
+	.actions {
+		display: flex;
+		gap: 0.5rem;
+		flex-wrap: wrap;
+		padding: 0.6rem 0.4rem 0.3rem;
+	}
+	.note {
+		margin-top: 1.25rem;
+		font-size: 0.9rem;
+	}
+
+	.options {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem 1.25rem;
+		align-items: center;
+		margin: 0 0 1.4rem;
+		font-size: 0.88rem;
+		color: var(--ink);
+	}
+	.segmented {
+		display: inline-flex;
+		padding: 3px;
+		border: 1px solid var(--line);
+		border-radius: 999px;
+		background: var(--white);
+	}
+	.segmented input {
+		position: absolute;
+		opacity: 0;
+		pointer-events: none;
+	}
+	.segmented span {
+		display: block;
+		padding: 0.3rem 0.95rem;
+		border-radius: 999px;
+		cursor: pointer;
+		color: var(--muted);
+		transition:
+			background 0.15s ease,
+			color 0.15s ease;
+	}
+	.segmented input:checked + span {
+		background: var(--yale);
+		color: #fff;
+	}
+	.segmented input:focus-visible + span {
+		box-shadow: 0 0 0 3px rgba(40, 109, 192, 0.3);
+	}
+	.swatch,
+	.check {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+		cursor: pointer;
+	}
+	.swatch input {
+		width: 26px;
+		height: 26px;
+		padding: 0;
+		border: 1px solid var(--line);
+		border-radius: 50%;
+		background: none;
+		cursor: pointer;
+		overflow: hidden;
+	}
+	.swatch input::-webkit-color-swatch-wrapper {
+		padding: 0;
+	}
+	.swatch input::-webkit-color-swatch {
+		border: none;
+		border-radius: 50%;
+	}
+	.swatch input::-moz-color-swatch {
+		border: none;
+		border-radius: 50%;
+	}
+	.check input {
+		accent-color: var(--yale);
+	}
+	.preview {
+		display: grid;
+		place-items: center;
+		min-height: 6.5rem;
+		border-bottom: 1px solid var(--line);
+		font-size: 15px;
+	}
+	@media (max-width: 560px) {
+		.fields {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

@@ -1,0 +1,90 @@
+---
+// a static redirect: works on any host, with or without js
+interface Props {
+	to: string;
+	label: string;
+}
+const { to, label } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="robots" content="noindex" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta http-equiv="refresh" content={`0; url=${to}`} />
+		<link rel="canonical" href={to} />
+		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+		<title>yale webring → {label}</title>
+		<script is:inline define:vars={{ to }}>location.replace(to);</script>
+	</head>
+	<body>
+		<div class="card">
+			<strong>yale webring</strong>
+			<p>taking you to<br /><a href={to}>{label}</a></p>
+			<div class="bar"><span></span><span></span><span></span><span></span><span></span></div>
+		</div>
+	</body>
+</html>
+
+<style is:global>
+	body {
+		margin: 0;
+		min-height: 100vh;
+		display: grid;
+		place-items: center;
+		background: #b9c9d6;
+		font: 15px/1.5 system-ui, sans-serif;
+		color: #737373;
+		-webkit-font-smoothing: antialiased;
+	}
+	body::before {
+		content: '';
+		position: fixed;
+		inset: -40px;
+		z-index: -1;
+		background: url('/campus.webp') center 35% / cover no-repeat;
+		filter: blur(7px);
+	}
+	.card {
+		width: min(21rem, 86vw);
+		padding: 1.5rem 1.6rem 1.6rem;
+		background: #fff;
+		border-radius: 24px;
+		box-shadow: 0 30px 80px -20px rgba(10, 30, 60, 0.35);
+	}
+	strong {
+		color: #171717;
+		font-weight: 500;
+	}
+	p {
+		margin: 2.75rem 0 1.25rem;
+	}
+	a {
+		color: #171717;
+		font-size: 1.6rem;
+		letter-spacing: -0.03em;
+		text-decoration: none;
+	}
+	.bar {
+		display: flex;
+		gap: 4px;
+	}
+	.bar span {
+		flex: 1;
+		height: 4px;
+		border-radius: 4px;
+		background: #dbe6f3;
+		animation: fill 0.9s ease forwards;
+	}
+	.bar span:nth-child(2) { animation-delay: 0.12s; }
+	.bar span:nth-child(3) { animation-delay: 0.24s; }
+	.bar span:nth-child(4) { animation-delay: 0.36s; }
+	.bar span:nth-child(5) { animation-delay: 0.48s; }
+	@keyframes fill {
+		to {
+			background: #00356b;
+		}
+	}
+</style>
